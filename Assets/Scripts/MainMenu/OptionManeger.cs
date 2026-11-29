@@ -1,5 +1,5 @@
 using UnityEngine;
-using System.Collections;
+using System;
 using System.Collections.Generic;
 using UnityEngine.UI;
 using TMPro;
@@ -13,9 +13,30 @@ public class OptionManeger : MonoBehaviour
     public AudioMixer mainAudioMixer;
 
 
+    private const string QualityPreference = "Outpost7.GraphicsQuality";
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void RestoreGraphicsQuality()
+    {
+        int level = Array.IndexOf(QualitySettings.names, PlayerPrefs.GetString(QualityPreference));
+        if (level >= 0 && QualitySettings.GetQualityLevel() != level)
+            QualitySettings.SetQualityLevel(level, true);
+    }
+
+    private void OnEnable()
+    {
+        graphicsDropdown.ClearOptions();
+        graphicsDropdown.AddOptions(new List<string>(QualitySettings.names));
+        graphicsDropdown.SetValueWithoutNotify(QualitySettings.GetQualityLevel());
+        graphicsDropdown.RefreshShownValue();
+    }
+
     public void ChangeGraphicsQuality()
     {
-        QualitySettings.SetQualityLevel(graphicsDropdown.value);
+        int level = graphicsDropdown.value;
+        QualitySettings.SetQualityLevel(level, true);
+        PlayerPrefs.SetString(QualityPreference, QualitySettings.names[level]);
+        PlayerPrefs.Save();
     }
 
     public void ChangeMasterVolume()

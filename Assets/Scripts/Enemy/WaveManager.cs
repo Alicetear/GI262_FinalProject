@@ -116,6 +116,9 @@ public class WaveManager : MonoBehaviour
 
     [Header("Victory Screen")]
     [SerializeField] private GameObject victoryPanel;
+    [Min(0f)] [SerializeField] private float victoryFadeIn = 1.25f;
+    [Min(0f)] [SerializeField] private float victoryHold = 4f;
+    [Min(0f)] [SerializeField] private float victoryFadeOut = 1.25f;
 
     [Header("Wave End Delay")]
     [SerializeField] private float delayAfterWave = 2.0f;
@@ -437,11 +440,7 @@ public class WaveManager : MonoBehaviour
                 GameManager.Instance.TriggerVictory();
             }
 
-            if (victoryPanel != null)
-            {
-                victoryPanel.SetActive(true);
-                Time.timeScale = 0f;
-            }
+            yield return ShowVictoryAndReturn();
         }
         else
         {
@@ -454,6 +453,34 @@ public class WaveManager : MonoBehaviour
 
             ShowMorningScreen();
         }
+    }
+
+    private IEnumerator ShowVictoryAndReturn()
+    {
+        Time.timeScale = 0f;
+        if (victoryPanel != null)
+        {
+            var artwork = victoryPanel.GetComponent<Image>();
+            Color fullColor = artwork.color;
+            artwork.color = new Color(fullColor.r, fullColor.g, fullColor.b, 0f);
+            victoryPanel.SetActive(true);
+            yield return FadeVictory(artwork, fullColor, victoryFadeIn);
+            yield return new WaitForSecondsRealtime(victoryHold);
+            yield return FadeVictory(artwork, Color.black, victoryFadeOut);
+        }
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("MainMenu");
+    }
+
+    private static IEnumerator FadeVictory(Image artwork, Color target, float duration)
+    {
+        Color start = artwork.color;
+        for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+        {
+            artwork.color = Color.Lerp(start, target, Mathf.SmoothStep(0f, 1f, t / duration));
+            yield return null;
+        }
+        artwork.color = target;
     }
 
     private void ShowMorningScreen()
