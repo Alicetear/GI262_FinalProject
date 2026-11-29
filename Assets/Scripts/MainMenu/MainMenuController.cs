@@ -1,4 +1,6 @@
+using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
 public class MainMenuController : MonoBehaviour
@@ -13,6 +15,10 @@ public class MainMenuController : MonoBehaviour
 
     [SerializeField] private GameObject continueButton;
     [SerializeField] private RectTransform[] menuActions;
+
+    [Header("New Game Tutorial")]
+    [SerializeField] private CanvasGroup tutorialPanel;
+    [SerializeField] private Button beginDefenseButton;
 
     private void Awake()
     {
@@ -45,7 +51,33 @@ public class MainMenuController : MonoBehaviour
 
     public void StartGame()
     {
+        if (tutorialPanel.gameObject.activeSelf) return;
+        tutorialPanel.alpha = 0f;
+        tutorialPanel.interactable = false;
+        tutorialPanel.gameObject.SetActive(true);
+        menuFrame.SetActive(false);
+        StartCoroutine(RevealTutorial());
+    }
+
+    private IEnumerator RevealTutorial()
+    {
+        const float duration = 0.45f;
+        for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+        {
+            tutorialPanel.alpha = Mathf.SmoothStep(0f, 1f, elapsed / duration);
+            yield return null;
+        }
+        tutorialPanel.alpha = 1f;
+        tutorialPanel.interactable = true;
+        beginDefenseButton.Select();
+    }
+
+    public void BeginDefense()
+    {
+        if (!tutorialPanel.gameObject.activeSelf || !tutorialPanel.interactable) return;
+        tutorialPanel.interactable = false;
         RunCheckpoint.ResumeRequested = false;
+        Time.timeScale = 1f;
         SceneManager.LoadScene(gameSceneName);
     }
 
