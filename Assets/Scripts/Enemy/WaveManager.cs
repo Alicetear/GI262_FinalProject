@@ -113,6 +113,8 @@ public class WaveManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI morningHeading;
     [SerializeField] private Button nextNightButton;
     [SerializeField] private TextMeshProUGUI buttonText;
+    [Tooltip("เป้าเล็งของ Player (Crosshair) ที่จะซ่อนชั่วคราวตอนเปิดหน้า Shop")]
+    [SerializeField] private GameObject crosshairObject;
 
     [Header("Victory Screen")]
     [SerializeField] private GameObject victoryPanel;
@@ -242,13 +244,21 @@ public class WaveManager : MonoBehaviour
     private RunCheckpoint CaptureCheckpoint()
     {
         var gm = GameManager.Instance;
-        var wall = Barricade.Instance;
+        var wall = Barricade.Instance != null ? Barricade.Instance : FindAnyObjectByType<Barricade>();
         var data = new RunCheckpoint {
             nights = RunCheckpoint.CampaignNights, wave = currentWaveIndex, shopping = shopOpen,
-            cash = gm.Cash, scrap = gm.Scrap, rations = gm.Rations, score = gm.Score,
-            wallHP = wall.CurrentHealth, wallMax = wall.MaxHealth
+            cash = gm != null ? gm.Cash : 0,
+            scrap = gm != null ? gm.Scrap : 0,
+            rations = gm != null ? gm.Rations : 0,
+            score = gm != null ? gm.Score : 0,
+            wallHP = wall != null ? wall.CurrentHealth : 0,
+            wallMax = wall != null ? wall.MaxHealth : 1000
         };
-        ShopManager.Instance.Capture(data);
+        ShopManager shop = ShopManager.Instance != null ? ShopManager.Instance : FindAnyObjectByType<ShopManager>(FindObjectsInactive.Include);
+        if (shop != null)
+        {
+            shop.Capture(data);
+        }
         return data;
     }
 
@@ -485,9 +495,65 @@ public class WaveManager : MonoBehaviour
 
     private void ShowMorningScreen()
     {
-        if (morningScreenPanel != null) morningScreenPanel.SetActive(true);
+        // 1. ปลดล็อกและแสดงเมาส์ทันทีที่เปิดหน้า Shop
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        // 2. ซ่อนเป้าเล็งสีเขียว (Crosshair) ชั่วคราวระหว่างเปิดหน้า Shop
+        SetCrosshairActive(false);
+
+        if (morningScreenPanel != null)
+        {
+            morningScreenPanel.SetActive(true);
+
+            // 3. ตรวจสอบให้แน่ใจว่า CanvasGroup และ GraphicRaycaster รับคลิกได้ปกติ
+            if (shopInput == null) shopInput = morningScreenPanel.GetComponent<CanvasGroup>();
+            if (shopInput != null)
+            {
+                shopInput.interactable = true;
+                shopInput.blocksRaycasts = true;
+                shopInput.alpha = 1f;
+            }
+
+            GraphicRaycaster raycaster = morningScreenPanel.GetComponentInParent<GraphicRaycaster>();
+            if (raycaster != null)
+            {
+                raycaster.enabled = true;
+            }
+        }
+
+        // 4. ตรวจสอบ InputSystem & EventSystem ให้พร้อมรับคลิกเมาส์แม้ Time.timeScale == 0
+#if ENABLE_INPUT_SYSTEM
+        UnityEngine.InputSystem.InputSystem.settings.updateMode =
+            UnityEngine.InputSystem.InputSettings.UpdateMode.ProcessEventsInDynamicUpdate;
+#endif
+        var allEventSystems = FindObjectsByType<UnityEngine.EventSystems.EventSystem>();
+        for (int i = 1; i < allEventSystems.Length; i++)
+        {
+            if (allEventSystems[i] != null && allEventSystems[i] != UnityEngine.EventSystems.EventSystem.current)
+            {
+                Destroy(allEventSystems[i].gameObject);
+            }
+        }
+
+        var events = UnityEngine.EventSystems.EventSystem.current;
+        if (events != null)
+        {
+            events.enabled = true;
+            if (events.currentInputModule != null)
+            {
+                events.currentInputModule.enabled = true;
+#if ENABLE_INPUT_SYSTEM
+                if (events.currentInputModule is UnityEngine.InputSystem.UI.InputSystemUIInputModule uiModule && uiModule.actionsAsset != null)
+                {
+                    uiModule.actionsAsset.Enable();
+                }
+#endif
+            }
+        }
 
         shopOpen = true;
+        ShopManager.Instance?.UpdateShopUI();
         if (morningHeading != null) morningHeading.text = $"MORNING - NIGHT {currentWaveIndex + 1} CLEARED";
         int nextNightNumber = currentWaveIndex + 2;
 
@@ -499,15 +565,30 @@ public class WaveManager : MonoBehaviour
         Time.timeScale = 0f;
     }
 
+    private void SetCrosshairActive(bool active)
+    {
+        if (crosshairObject == null)
+        {
+            crosshairObject = GameObject.Find("Crosshair") ?? GameObject.Find("AimCrosshair") ?? GameObject.Find("Reticle");
+        }
+
+        if (crosshairObject != null)
+        {
+            crosshairObject.SetActive(active);
+        }
+    }
+
     public void OnProceedToNextNight()
     {
         if (!shopOpen || PauseBlocksInput) return;
         shopOpen = false;
         endingWave = false;
         if (morningScreenPanel != null) morningScreenPanel.SetActive(false);
+        SetCrosshairActive(true);
         Time.timeScale = 1f;
 
         ClearAllCorpses();
+        RefillAllCharacterWeapons();
         currentWaveIndex++;
         if (GameManager.Instance != null)
         {
@@ -517,6 +598,24 @@ public class WaveManager : MonoBehaviour
 
         nightStartCheckpoint = CaptureCheckpoint();
         StartCoroutine(StartWave(currentWaveIndex));
+    }
+
+    private void RefillAllCharacterWeapons()
+    {
+        if (ShopManager.Instance != null)
+        {
+            ShopManager.Instance.RefillAllLoadouts();
+        }
+
+        foreach (Equipment eq in FindObjectsByType<Equipment>(FindObjectsInactive.Include))
+        {
+            eq?.RefillAllWeapons();
+        }
+
+        foreach (CompanionAI ai in FindObjectsByType<CompanionAI>(FindObjectsInactive.Include))
+        {
+            ai?.AssignedWeapon?.RefillAmmoAndCancelReload();
+        }
     }
 
 

@@ -13,10 +13,12 @@ public class PlayerMovement : MonoBehaviour
 
     private Rigidbody2D rb;
     private Vector2 movement;
+    private CharacterVisual3D visual3D;
 
     private void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        visual3D = GetComponent<CharacterVisual3D>() ?? gameObject.AddComponent<CharacterVisual3D>();
     }
 
     private void Update()
@@ -24,6 +26,12 @@ public class PlayerMovement : MonoBehaviour
         // Read horizontal and vertical movement input.
         movement.x = Input.GetAxisRaw("Horizontal");
         movement.y = Input.GetAxisRaw("Vertical");
+
+        if (visual3D != null)
+        {
+            bool isMoving = Time.timeScale > 0f && movement.sqrMagnitude > 0.01f;
+            visual3D.SetMoving(isMoving);
+        }
     }
 
     private void FixedUpdate()

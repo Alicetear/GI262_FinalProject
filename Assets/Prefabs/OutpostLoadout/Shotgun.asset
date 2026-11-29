@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Shotgun
   m_EditorClassIdentifier: Assembly-CSharp::WeaponStats
   type: 1
-  pelletCount: 5
-  spreadAngle: 24
+  pelletCount: 7
+  spreadAngle: 6
   weaponName: Shotgun
   maxLevel: 5
   baseDamage: 6

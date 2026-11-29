@@ -57,8 +57,8 @@ public class WeaponStats : ScriptableObject
 {
     [Header("Weapon Details")]
     public WeaponType type;
-    [Min(1)] public int pelletCount = 5;
-    [Range(0, 90)] public float spreadAngle = 24f;
+    [Min(1)] public int pelletCount = 6;
+    [Range(0, 90)] public float spreadAngle = 6f;
     public string weaponName = "Pistol";
     public int maxLevel = 5;
 

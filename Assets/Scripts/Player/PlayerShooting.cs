@@ -13,7 +13,13 @@ public class PlayerShooting : MonoBehaviour
     private float nextFireTime = 0f;
 
     private Equipment equipment;
-    private void Awake() => equipment = GetComponent<Equipment>();
+    private CharacterVisual3D visual3D;
+
+    private void Awake()
+    {
+        equipment = GetComponent<Equipment>();
+        visual3D = GetComponent<CharacterVisual3D>() ?? gameObject.AddComponent<CharacterVisual3D>();
+    }
 
     private void Update()
     {
@@ -42,17 +48,34 @@ public class PlayerShooting : MonoBehaviour
             return;
         }
 
+        Vector3 spawnPos = new Vector3(firePoint.position.x, firePoint.position.y, 0f);
+        Quaternion spawnRot = Quaternion.Euler(0f, 0f, firePoint.eulerAngles.z);
+        Camera cam = Camera.main;
+        if (cam != null)
+        {
+            Vector3 mouseWorld = cam.ScreenToWorldPoint(Input.mousePosition);
+            Vector2 dir = ((Vector2)mouseWorld - (Vector2)spawnPos).normalized;
+            if (dir.sqrMagnitude > 0.0001f)
+            {
+                float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+                if (angle > -90f && angle < 90f) angle = angle >= 0f ? 90f : -90f;
+                spawnRot = Quaternion.Euler(0f, 0f, angle + 180f);
+            }
+        }
+
         // Get a bullet from the FIFO pool.
         if (BulletPool.Instance != null)
         {
-            BulletPool.Instance.SpawnBullet(firePoint.position, firePoint.rotation);
+            BulletPool.Instance.SpawnBullet(spawnPos, spawnRot);
+            visual3D?.TriggerShoot();
             return;
         }
 
         // Instantiate a bullet when there is no pool.
         if (bulletPrefab != null)
         {
-            Instantiate(bulletPrefab, firePoint.position, firePoint.rotation);
+            Instantiate(bulletPrefab, spawnPos, spawnRot);
+            visual3D?.TriggerShoot();
         }
     }
 }

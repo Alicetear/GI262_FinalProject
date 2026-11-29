@@ -18,12 +18,15 @@ public enum GameState
 
 public class GameManager : MonoBehaviour
 {
+    private static bool isQuitting = false;
     private static GameManager instance;
 
     public static GameManager Instance
     {
         get
         {
+            if (isQuitting) return null;
+
             if (instance == null)
             {
                 instance = FindAnyObjectByType<GameManager>();
@@ -39,9 +42,9 @@ public class GameManager : MonoBehaviour
     }
 
     [Header("Currency Balances")]
-    [SerializeField] private int cash = 200;      // Used to buy and upgrade weapons.
-    [SerializeField] private int scrap = 50;      // Used to repair and reinforce the barricade.
-    [SerializeField] private int rations = 1;     // Used to recruit companions.
+    [SerializeField] private int cash = 9999;     // Used to buy and upgrade weapons.
+    [SerializeField] private int scrap = 9999;    // Used to repair and reinforce the barricade.
+    [SerializeField] private int rations = 9999;  // Used to recruit companions.
 
     [Header("Score and Night")]
     [SerializeField] private int score = 0;
@@ -70,20 +73,38 @@ public class GameManager : MonoBehaviour
 
     private void Awake()
     {
+        isQuitting = false;
+
         if (instance == null || instance == this)
         {
             instance = this;
             DontDestroyOnLoad(gameObject);
 
-            // Apply the minimum starting balances to the scene values.
-            if (cash < 200) cash = 200;
-            if (scrap < 50) scrap = 50;
-            if (rations < 1) rations = 1;
-            startingCash = cash; startingScrap = scrap; startingRations = rations;
+            // ตั้งค่าทรัพยากร 9999 สำหรับทดสอบระบบ
+            if (currentNight <= 1)
+            {
+                cash = 9999;
+                scrap = 9999;
+                rations = 9999;
+            }
+            startingCash = 9999; startingScrap = 9999; startingRations = 9999;
         }
         else if (instance != this)
         {
             Destroy(gameObject);
+        }
+    }
+
+    private void OnApplicationQuit()
+    {
+        isQuitting = true;
+    }
+
+    private void OnDestroy()
+    {
+        if (instance == this)
+        {
+            instance = null;
         }
     }
 

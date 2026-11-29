@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum EnemyAttackType
@@ -21,8 +23,15 @@ public class BaseEnemy : MonoBehaviour
     [Header("ระบบแอนิเมชัน (Animator จาก Child เช่น Visual 3D)")]
     [SerializeField] protected Animator animator;
 
-    [Header("เอฟเฟกต์เลือดสาด (Blood VFX)")]
+    [Header("เอฟเฟกต์เลือดสาดและ Impact Flash")]
     [SerializeField] protected GameObject bloodVfxPrefab;
+    [SerializeField] protected Color hitFlashColor = new Color(1f, 0.25f, 0.25f, 1f);
+    [SerializeField] protected float hitFlashDuration = 0.06f;
+    [SerializeField] protected float hitFlinchDistance = 0.08f;
+
+    private Coroutine hitReactionCoroutine;
+    private readonly List<Renderer> cachedRenderers = new List<Renderer>();
+    private readonly List<Color> cachedBaseColors = new List<Color>();
 
     [Header("ตั้งค่าการโจมตี")]
     [SerializeField] protected float attackCooldown = 1.5f; // ความเร็วในการตี (วินาที/ครั้ง)
@@ -67,10 +76,41 @@ public class BaseEnemy : MonoBehaviour
             animator = GetComponentInChildren<Animator>();
         }
 
+        CacheVisualRenderers();
+
         // เมื่อเริ่มเดิน ให้เซ็ตแอนิเมชันเดิน (isAttacking = false)
         if (animator != null)
         {
             animator.SetBool("isAttacking", false);
+        }
+    }
+
+    private void CacheVisualRenderers()
+    {
+        cachedRenderers.Clear();
+        cachedBaseColors.Clear();
+        Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
+        foreach (Renderer rend in renderers)
+        {
+            if (rend == null || rend is ParticleSystemRenderer || rend is TrailRenderer) continue;
+            cachedRenderers.Add(rend);
+            if (rend is SpriteRenderer sr)
+            {
+                cachedBaseColors.Add(sr.color);
+            }
+            else if (rend.material != null)
+            {
+                if (rend.material.HasProperty("_BaseColor"))
+                    cachedBaseColors.Add(rend.material.GetColor("_BaseColor"));
+                else if (rend.material.HasProperty("_Color"))
+                    cachedBaseColors.Add(rend.material.GetColor("_Color"));
+                else
+                    cachedBaseColors.Add(Color.white);
+            }
+            else
+            {
+                cachedBaseColors.Add(Color.white);
+            }
         }
     }
 
@@ -171,7 +211,10 @@ public class BaseEnemy : MonoBehaviour
         // 1. เสกเอฟเฟกต์เลือดสาด (Blood VFX) พุ่งสวนทางกับกระสุน
         SpawnBloodVFX(hitPoint, hitDirection);
 
-        // 2. ลดเลือด
+        // 2. กะพริบสี + กระตุกตัวสั้น ๆ (Hit Flash & Flinch)
+        TriggerHitReaction(hitDirection);
+
+        // 3. ลดเลือด
         currentHealth -= damageAmount;
         if (currentHealth <= 0)
         {
@@ -187,8 +230,6 @@ public class BaseEnemy : MonoBehaviour
 
     protected virtual void SpawnBloodVFX(Vector2 hitPoint, Vector2 hitDirection)
     {
-        if (bloodVfxPrefab == null) return;
-
         // ทิศทางเลือดสาดให้พุ่งสวนทางกับกระสุน (-hitDirection)
         Vector2 sprayDir = -hitDirection.normalized;
         if (sprayDir == Vector2.zero) sprayDir = Vector2.right;
@@ -196,8 +237,111 @@ public class BaseEnemy : MonoBehaviour
         float angle = Mathf.Atan2(sprayDir.y, sprayDir.x) * Mathf.Rad2Deg;
         Quaternion rotation = Quaternion.Euler(0f, 0f, angle);
 
-        GameObject bloodObj = Instantiate(bloodVfxPrefab, hitPoint, rotation);
-        Destroy(bloodObj, 1.5f);
+        if (bloodVfxPrefab != null)
+        {
+            GameObject bloodObj = Instantiate(bloodVfxPrefab, hitPoint, rotation);
+            Destroy(bloodObj, 1.5f);
+        }
+        else
+        {
+            SpawnProceduralImpactParticles(hitPoint, sprayDir);
+        }
+    }
+
+    private void SpawnProceduralImpactParticles(Vector2 hitPoint, Vector2 sprayDir)
+    {
+        GameObject fxObj = new GameObject("ImpactSparks_Auto");
+        fxObj.transform.position = new Vector3(hitPoint.x, hitPoint.y, -0.1f);
+
+        ParticleSystem ps = fxObj.AddComponent<ParticleSystem>();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = ps.main;
+        main.playOnAwake = false;
+        main.duration = 0.25f;
+        main.loop = false;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.15f, 0.35f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(2.5f, 6.5f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.12f);
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.85f, 0.08f, 0.08f, 1f), new Color(1f, 0.45f, 0.1f, 1f));
+        main.gravityModifier = 1.2f;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+
+        var emission = ps.emission;
+        emission.rateOverTime = 0f;
+        emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 8) });
+
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Cone;
+        shape.angle = 35f;
+        shape.radius = 0.05f;
+        float sprayAngle = Mathf.Atan2(sprayDir.y, sprayDir.x) * Mathf.Rad2Deg;
+        fxObj.transform.rotation = Quaternion.Euler(0f, 0f, sprayAngle) * Quaternion.Euler(0f, 90f, 0f);
+
+        var renderer = fxObj.GetComponent<ParticleSystemRenderer>();
+        Shader particleShader = Shader.Find("Sprites/Default");
+        if (renderer != null && particleShader != null)
+        {
+            renderer.material = new Material(particleShader);
+        }
+
+        ps.Play();
+        Destroy(fxObj, 0.6f);
+    }
+
+    private void TriggerHitReaction(Vector2 hitDirection)
+    {
+        if (!gameObject.activeInHierarchy) return;
+        if (hitReactionCoroutine != null)
+        {
+            StopCoroutine(hitReactionCoroutine);
+        }
+        hitReactionCoroutine = StartCoroutine(HitReactionRoutine(hitDirection));
+    }
+
+    private IEnumerator HitReactionRoutine(Vector2 hitDirection)
+    {
+        for (int i = 0; i < cachedRenderers.Count; i++)
+        {
+            SetRendererColor(cachedRenderers[i], hitFlashColor);
+        }
+
+        Transform visualTransform = animator != null && animator.transform != transform ? animator.transform : null;
+        Vector3 originalLocalPos = visualTransform != null ? visualTransform.localPosition : Vector3.zero;
+        if (visualTransform != null)
+        {
+            Vector2 nudge = hitDirection.normalized * hitFlinchDistance;
+            visualTransform.localPosition = originalLocalPos + new Vector3(nudge.x, nudge.y, 0f);
+        }
+
+        yield return new WaitForSeconds(hitFlashDuration);
+
+        for (int i = 0; i < cachedRenderers.Count; i++)
+        {
+            SetRendererColor(cachedRenderers[i], cachedBaseColors[i]);
+        }
+
+        if (visualTransform != null)
+        {
+            visualTransform.localPosition = originalLocalPos;
+        }
+
+        hitReactionCoroutine = null;
+    }
+
+    private void SetRendererColor(Renderer rend, Color color)
+    {
+        if (rend == null) return;
+        if (rend is SpriteRenderer sr)
+        {
+            sr.color = color;
+        }
+        else if (rend.material != null)
+        {
+            if (rend.material.HasProperty("_BaseColor"))
+                rend.material.SetColor("_BaseColor", color);
+            else if (rend.material.HasProperty("_Color"))
+                rend.material.SetColor("_Color", color);
+        }
     }
 
     protected virtual void Die()

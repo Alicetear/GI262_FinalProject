@@ -16,6 +16,8 @@ public class ShopManager : MonoBehaviour
     [Header("Companion Recruitment (Rations)")]
     [SerializeField] private int recruitRationCost = 2;
     [SerializeField] private GameObject companionPrefab;
+    [Tooltip("พรีแฟบเพื่อน AI แยกตาม Post 1, Post 2, Post 3 (หากเว้นว่างจะใช้ Companion Prefab หลักแทน)")]
+    [SerializeField] private GameObject[] companionPrefabs;
     [SerializeField] private Transform[] companionStations; // Up to three guard posts.
     private List<GameObject> activeCompanions = new List<GameObject>();
 
@@ -53,10 +55,19 @@ public class ShopManager : MonoBehaviour
 
     public void Capture(RunCheckpoint data)
     {
-        data.player = playerEquipment.Capture();
-        data.position = playerEquipment.transform.position;
+        if (data == null) return;
+        if (playerEquipment != null)
+        {
+            data.player = playerEquipment.Capture();
+            data.position = playerEquipment.transform.position;
+        }
         foreach (var type in unlockedWeapons) data.unlocked.Add((int)type);
-        foreach (var guard in activeCompanions) data.guards.Add(guard.GetComponent<Equipment>().Capture());
+        foreach (var guard in activeCompanions)
+        {
+            if (guard == null) continue;
+            Equipment guardEq = guard.GetComponent<Equipment>();
+            if (guardEq != null) data.guards.Add(guardEq.Capture());
+        }
     }
 
     public void Restore(RunCheckpoint data)
@@ -66,9 +77,17 @@ public class ShopManager : MonoBehaviour
         playerEquipment.transform.position = data.position;
         foreach (var kit in data.guards)
         {
-            Transform station = companionStations[activeCompanions.Count];
-            var guard = Instantiate(companionPrefab, station.position, Quaternion.identity);
-            guard.GetComponent<Equipment>().Restore(kit);
+            int postIndex = activeCompanions.Count;
+            if (companionStations == null || postIndex >= companionStations.Length) break;
+
+            Transform station = companionStations[postIndex];
+            GameObject prefabToSpawn = GetCompanionPrefabForPost(postIndex);
+            if (station == null || prefabToSpawn == null) continue;
+
+            var guard = Instantiate(prefabToSpawn, station.position, Quaternion.identity);
+            guard.SetActive(true);
+            guard.GetComponent<CompanionAI>()?.SetVisualVariant(postIndex);
+            guard.GetComponent<Equipment>()?.Restore(kit);
             activeCompanions.Add(guard);
         }
         UpdateShopUI();
@@ -182,7 +201,8 @@ public class ShopManager : MonoBehaviour
         if (upgradeWeaponButton != null) upgradeWeaponButton.interactable = price > 0 && GameManager.Instance.Cash >= price;
         UpdateArmory(selected);
         int slots = companionStations == null ? 0 : companionStations.Length;
-        if (recruitButton != null) recruitButton.interactable = companionPrefab != null && activeCompanions.Count < slots && GameManager.Instance.Rations >= recruitRationCost;
+        bool hasPrefab = GetCompanionPrefabForPost(activeCompanions.Count) != null;
+        if (recruitButton != null) recruitButton.interactable = hasPrefab && activeCompanions.Count < slots && GameManager.Instance.Rations >= recruitRationCost;
         if (recruitLabel != null) recruitLabel.text = $"Recruit   /   {recruitRationCost} rations   ({activeCompanions.Count}/{slots})";
         // Update barricade health.
         Barricade wall = Barricade.Instance != null ? Barricade.Instance : FindAnyObjectByType<Barricade>();
@@ -298,10 +318,19 @@ public class ShopManager : MonoBehaviour
         }
     }
 
+    private GameObject GetCompanionPrefabForPost(int postIndex)
+    {
+        if (companionPrefabs != null && postIndex >= 0 && postIndex < companionPrefabs.Length && companionPrefabs[postIndex] != null)
+        {
+            return companionPrefabs[postIndex];
+        }
+        return companionPrefab;
+    }
+
     // Spend rations to recruit a guard for an available post.
     public void RecruitCompanion()
     {
-        if (GameManager.Instance == null || companionPrefab == null || playerEquipment == null) return;
+        if (GameManager.Instance == null || playerEquipment == null) return;
 
         if (companionStations == null || activeCompanions.Count >= companionStations.Length)
         {
@@ -309,11 +338,16 @@ public class ShopManager : MonoBehaviour
             return;
         }
 
-        Transform station = companionStations[activeCompanions.Count];
-        if (station == null || !companionPrefab.TryGetComponent<CompanionAI>(out _)) return;
+        int postIndex = activeCompanions.Count;
+        Transform station = companionStations[postIndex];
+        GameObject prefabToSpawn = GetCompanionPrefabForPost(postIndex);
+        if (station == null || prefabToSpawn == null || !prefabToSpawn.TryGetComponent<CompanionAI>(out _)) return;
+
         if (GameManager.Instance.SpendCurrency(CurrencyType.Rations, recruitRationCost))
         {
-            GameObject companion = Instantiate(companionPrefab, station.position, Quaternion.identity);
+            GameObject companion = Instantiate(prefabToSpawn, station.position, Quaternion.identity);
+            companion.SetActive(true);
+            companion.GetComponent<CompanionAI>()?.SetVisualVariant(postIndex);
             activeCompanions.Add(companion);
             Debug.Log($"Companion recruited for post {activeCompanions.Count}.");
             UpdateShopUI();
@@ -321,6 +355,31 @@ public class ShopManager : MonoBehaviour
         else
         {
             Debug.Log("Insufficient rations to recruit a companion.");
+        }
+    }
+
+    public void RefillAllLoadouts()
+    {
+        if (playerEquipment != null)
+        {
+            playerEquipment.RefillAllWeapons();
+        }
+
+        foreach (GameObject guard in activeCompanions)
+        {
+            if (guard == null) continue;
+
+            Equipment eq = guard.GetComponent<Equipment>();
+            if (eq != null)
+            {
+                eq.RefillAllWeapons();
+            }
+
+            CompanionAI ai = guard.GetComponent<CompanionAI>();
+            if (ai != null && ai.AssignedWeapon != null)
+            {
+                ai.AssignedWeapon.RefillAmmoAndCancelReload();
+            }
         }
     }
 }

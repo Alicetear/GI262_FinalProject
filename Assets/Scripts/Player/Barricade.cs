@@ -164,6 +164,11 @@ public class Barricade : MonoBehaviour
             GameManager.Instance.TriggerGameOver();
         }
 
+        foreach (CharacterVisual3D visual in FindObjectsByType<CharacterVisual3D>())
+        {
+            visual?.TriggerDie();
+        }
+
         Time.timeScale = 0f;
     }
 }
