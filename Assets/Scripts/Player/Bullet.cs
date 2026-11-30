@@ -190,6 +190,8 @@ public class Bullet : MonoBehaviour
         hasHit = true;
 
         Hitbox targetHitbox = collision.GetComponent<Hitbox>();
+        if (targetHitbox && targetHitbox.MainEnemy && !targetHitbox.MainEnemy.IsDead && WaveManager.Instance)
+            WaveManager.Instance.Sound.HitZombie();
 
         if (behaviorType == WeaponBehaviorType.AOE)
         {

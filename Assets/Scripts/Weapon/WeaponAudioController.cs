@@ -28,6 +28,8 @@ public class WeaponAudioController : MonoBehaviour
         {
             audioSource.playOnAwake = false;
             audioSource.spatialBlend = 0f;
+            if (!audioSource.outputAudioMixerGroup && CombatSoundSet.Current)
+                audioSource.outputAudioMixerGroup = CombatSoundSet.Current.sfxGroup;
         }
     }
 
@@ -43,16 +45,19 @@ public class WeaponAudioController : MonoBehaviour
             _ => pistolShootClip
         };
 
+        if (!clip && CombatSoundSet.Current) clip = CombatSoundSet.Current.Shot(weaponType);
         if (clip == null) return;
 
         audioSource.pitch = Random.Range(minPitch, maxPitch);
         audioSource.PlayOneShot(clip, shootVolume);
     }
 
-    public void PlayReloadSound(AudioClip weaponReloadClip = null)
+    public void PlayReloadSound(WeaponType type, AudioClip weaponReloadClip = null)
     {
         if (audioSource == null) return;
-        AudioClip clip = weaponReloadClip != null ? weaponReloadClip : defaultReloadClip;
+        AudioClip clip = weaponReloadClip;
+        if (!clip && CombatSoundSet.Current) clip = CombatSoundSet.Current.Reload(type);
+        if (!clip) clip = defaultReloadClip;
         if (clip == null) return;
 
         audioSource.pitch = 1f;

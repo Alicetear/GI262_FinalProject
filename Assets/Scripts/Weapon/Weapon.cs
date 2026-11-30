@@ -65,6 +65,12 @@ public class Weapon : MonoBehaviour
         visual3D = GetComponentInParent<CharacterVisual3D>();
         weaponVisualController = GetComponentInParent<WeaponVisualController>();
         weaponAudioController = GetComponentInParent<WeaponAudioController>();
+        if (!weaponAudioController)
+        {
+            var equipment = GetComponentInParent<Equipment>();
+            var owner = equipment ? equipment.gameObject : gameObject;
+            weaponAudioController = owner.AddComponent<WeaponAudioController>();
+        }
         companionAI = GetComponentInParent<CompanionAI>();
         isPlayerOwned = companionAI == null;
         mainCam = Camera.main;
@@ -344,7 +350,7 @@ public class Weapon : MonoBehaviour
         if (weaponAudioController == null) weaponAudioController = GetComponentInParent<WeaponAudioController>();
         if (weaponAudioController != null)
         {
-            weaponAudioController.PlayReloadSound(reloadSoundClip);
+            weaponAudioController.PlayReloadSound(weaponStats ? weaponStats.type : WeaponType.Pistol, reloadSoundClip);
         }
         else if (reloadSoundClip != null)
         {

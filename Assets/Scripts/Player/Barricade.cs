@@ -154,11 +154,6 @@ public class Barricade : MonoBehaviour
     {
         Debug.Log("Barricade destroyed. Game over.");
 
-        if (gameOverPanel != null)
-        {
-            gameOverPanel.SetActive(true);
-        }
-
         if (GameManager.Instance != null)
         {
             GameManager.Instance.TriggerGameOver();
@@ -170,5 +165,6 @@ public class Barricade : MonoBehaviour
         }
 
         Time.timeScale = 0f;
+        EndingScreen.Show(gameOverPanel, false, 0.85f);
     }
 }

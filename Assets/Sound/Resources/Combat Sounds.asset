@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4586ffea64574b3b993b1807506ce804, type: 3}
+  m_Name: Combat Sounds
+  m_EditorClassIdentifier: 
+  pistolShot: {fileID: 8300000, guid: ceb4cfdccfa557c46805a9cf61df9d73, type: 3}
+  shotgunShot: {fileID: 8300000, guid: 4a406c42122b11741ba66e9ea7b2441c, type: 3}
+  rifleShot: {fileID: 8300000, guid: 8ef1e01a54f02254a87152f9a3d91a7b, type: 3}
+  pistolReload: {fileID: 8300000, guid: a9beb1e28c664bb6b7c67e51df92bee7, type: 3}
+  shotgunReload: {fileID: 8300000, guid: cb25a8526c34401a8aecc159cc17dbf6, type: 3}
+  rifleReload: {fileID: 8300000, guid: da16325868cb4a4ab162ab605d1ad772, type: 3}
+  zombieHit: {fileID: 8300000, guid: 22e9042eab6a4e7b9856a9cc162c1818, type: 3}
+  defenseMusic: {fileID: 8300000, guid: 826ef444487c4686980b060f7cbd7338, type: 3}
+  nightWind: {fileID: 8300000, guid: a7557b757dfdaaf428f84e61c813091b, type: 3}
+  musicVolume: 0.796
+  windVolume: 0.361
+  musicGroup: {fileID: -5861063368614821120, guid: e6364c417f2a2ec468b1fa401b3734b0, type: 2}
+  sfxGroup: {fileID: 2732183007572272182, guid: e6364c417f2a2ec468b1fa401b3734b0, type: 2}

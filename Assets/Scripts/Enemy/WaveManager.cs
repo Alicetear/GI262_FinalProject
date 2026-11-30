@@ -39,6 +39,7 @@ public class MixedNightWaveData
 public class WaveManager : MonoBehaviour
 {
     public static WaveManager Instance;
+    public NightAudio Sound { get; private set; }
 
     [Header("คลังอ้างอิงศัตรูทั้งหมด (Master Enemy Reference Catalog)")]
     [Tooltip("รายการศัตรูทั้งหมดเป็น reference ให้กับเวฟ data ตามโจทย์อาจารย์")]
@@ -56,6 +57,8 @@ public class WaveManager : MonoBehaviour
 
     [Header("Night Waves")]
     [SerializeField] private List<MixedNightWaveData> nightWaves;
+    // Unity serializes the Inspector list. Gameplay consumes the remaining nights in order.
+    private readonly Queue<MixedNightWaveData> allWaves = new Queue<MixedNightWaveData>();
     public int currentWaveIndex = 0;
     public bool RunStarted => runStarted;
     private bool runStarted;
@@ -138,7 +141,8 @@ public class WaveManager : MonoBehaviour
     private void Awake()
     {
         if (Instance == null) Instance = this;
-        else Destroy(gameObject);
+        else { Destroy(gameObject); return; }
+        Sound = gameObject.AddComponent<NightAudio>();
         BuildEnemyCatalog();
     }
 
@@ -301,12 +305,20 @@ public class WaveManager : MonoBehaviour
 
     public IEnumerator StartWave(int waveIndex)
     {
-        if (nightWaves == null || nightWaves.Count == 0 || waveIndex >= RunCheckpoint.CampaignNights)
+        if (nightWaves == null || waveIndex < 0 || waveIndex >= nightWaves.Count || waveIndex >= RunCheckpoint.CampaignNights)
         {
             yield break;
         }
 
-        MixedNightWaveData currentWave = nightWaves[waveIndex];
+        // On a new run or checkpoint jump, align the queue with the requested night.
+        if (nightWaves.Count - allWaves.Count != waveIndex)
+        {
+            allWaves.Clear();
+            for (int i = waveIndex; i < nightWaves.Count; i++)
+                allWaves.Enqueue(nightWaves[i]);
+        }
+
+        MixedNightWaveData currentWave = allWaves.Dequeue();
         Debug.Log($"--- เริ่มต้น {currentWave.nightName} (Wave {waveIndex + 1}/{nightWaves.Count}) ---");
 
         // 1. นำข้อมูลศัตรูทั้งหมดของเวฟนี้เข้าสู่ Queue (FIFO) - ปิดการสุ่มโดยสิ้นเชิง
@@ -468,29 +480,19 @@ public class WaveManager : MonoBehaviour
     private IEnumerator ShowVictoryAndReturn()
     {
         Time.timeScale = 0f;
-        if (victoryPanel != null)
+        SetCrosshairActive(false);
+        foreach (var visual in FindObjectsByType<CharacterVisual3D>())
         {
-            var artwork = victoryPanel.GetComponent<Image>();
-            Color fullColor = artwork.color;
-            artwork.color = new Color(fullColor.r, fullColor.g, fullColor.b, 0f);
-            victoryPanel.SetActive(true);
-            yield return FadeVictory(artwork, fullColor, victoryFadeIn);
-            yield return new WaitForSecondsRealtime(victoryHold);
-            yield return FadeVictory(artwork, Color.black, victoryFadeOut);
+            var animator = visual.GetComponentInChildren<Animator>();
+            if (animator) animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+            visual.SetMoving(false);
+            visual.ClearAimTarget();
         }
+        var screen = EndingScreen.Show(victoryPanel, true, victoryFadeIn);
+        yield return new WaitForSecondsRealtime(victoryFadeIn + victoryHold);
+        yield return screen.FadeOut(victoryFadeOut);
         Time.timeScale = 1f;
         SceneManager.LoadScene("MainMenu");
-    }
-
-    private static IEnumerator FadeVictory(Image artwork, Color target, float duration)
-    {
-        Color start = artwork.color;
-        for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
-        {
-            artwork.color = Color.Lerp(start, target, Mathf.SmoothStep(0f, 1f, t / duration));
-            yield return null;
-        }
-        artwork.color = target;
     }
 
     private void ShowMorningScreen()

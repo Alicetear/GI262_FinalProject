@@ -330,6 +330,22 @@ public class CharacterVisual3D : MonoBehaviour
         animator.updateMode = AnimatorUpdateMode.UnscaledTime;
         animator.SetBool(IsMovingHash, false);
         animator.SetTrigger(DieHash);
+        // The survivor controller has no death clip. Pose the visual without moving the collider.
+        if (!animator.HasState(0, Animator.StringToHash("Base Layer.Die")) && modelRoot)
+            StartCoroutine(FallAtBarricade());
+    }
+
+    private System.Collections.IEnumerator FallAtBarricade()
+    {
+        Transform body = modelRoot;
+        Quaternion upright = body.rotation;
+        Quaternion fallen = Quaternion.AngleAxis(77f, Vector3.forward) * upright;
+        for (float t = 0f; t < 1f; t += Time.unscaledDeltaTime / 0.95f)
+        {
+            body.rotation = Quaternion.Slerp(upright, fallen, Mathf.SmoothStep(0f, 1f, t));
+            yield return null;
+        }
+        body.rotation = fallen;
     }
 
     public void TriggerShoulderRecoil(WeaponType weaponType)
