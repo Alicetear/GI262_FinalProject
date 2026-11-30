@@ -117,6 +117,7 @@ public class ShopManager : MonoBehaviour
         {
             if (!GameManager.Instance.SpendCurrency(CurrencyType.Cash, UnlockPrice(type))) return;
             unlockedWeapons.Add(type);
+            NightAudio.PlayEffect(CombatSoundSet.Current?.weaponUnlock);
         }
         else SelectedEquipment.SelectWeapon(type);
         UpdateShopUI();
@@ -261,7 +262,9 @@ public class ShopManager : MonoBehaviour
 
         if (GameManager.Instance.SpendCurrency(CurrencyType.Scrap, repairScrapCost))
         {
+            int previousHealth = wall.CurrentHealth;
             wall.RepairBarricade(repairHealthAmount);
+            if (wall.CurrentHealth > previousHealth) NightAudio.PlayEffect(CombatSoundSet.Current?.scrapRepair);
             UpdateShopUI(); // Refresh the shop after the repair.
             Debug.Log($"[ShopManager] Barricade repaired to {wall.CurrentHealth} / {wall.MaxHealth} HP for {repairScrapCost} scrap.");
         }

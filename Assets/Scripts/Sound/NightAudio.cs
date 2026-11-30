@@ -46,6 +46,13 @@ public sealed class NightAudio : MonoBehaviour
         }
     }
 
+    public static void PlayEffect(AudioClip clip)
+    {
+        if (!clip || !WaveManager.Instance) return;
+        var sound = WaveManager.Instance.Sound;
+        if (sound && sound.impacts) sound.impacts.PlayOneShot(clip);
+    }
+
     public void HitZombie()
     {
         if (!impacts || !sounds.zombieHit || lastImpactFrame == Time.frameCount) return;

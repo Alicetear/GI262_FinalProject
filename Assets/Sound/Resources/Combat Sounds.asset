@@ -18,10 +18,24 @@ MonoBehaviour:
   pistolReload: {fileID: 8300000, guid: a9beb1e28c664bb6b7c67e51df92bee7, type: 3}
   shotgunReload: {fileID: 8300000, guid: cb25a8526c34401a8aecc159cc17dbf6, type: 3}
   rifleReload: {fileID: 8300000, guid: da16325868cb4a4ab162ab605d1ad772, type: 3}
-  zombieHit: {fileID: 8300000, guid: 22e9042eab6a4e7b9856a9cc162c1818, type: 3}
+  zombieHit: {fileID: 8300000, guid: e8c3a48eee5312b4ea14625b6b90c968, type: 3}
   defenseMusic: {fileID: 8300000, guid: 826ef444487c4686980b060f7cbd7338, type: 3}
   nightWind: {fileID: 8300000, guid: a7557b757dfdaaf428f84e61c813091b, type: 3}
   musicVolume: 0.796
   windVolume: 0.361
+  gameOverSting: {fileID: 0}
+  walkerAttack: {fileID: 0}
+  runnerSprint: {fileID: 0}
+  fatZombieSlam: {fileID: 0}
+  spitterWindup: {fileID: 0}
+  spitterLaunch: {fileID: 0}
+  acidImpact: {fileID: 0}
+  zombieDeath: {fileID: 8300000, guid: 98690eaf3ba411e4692237f50b5a5f0f, type: 3}
+  fatZombieDeath: {fileID: 8300000, guid: 96d1ca446d7a15d4b8e63decad67a66c, type: 3}
+  barricadeHit: {fileID: 8300000, guid: a2b82ab73ff014549af8bd5f7e392c81, type: 3}
+  barricadeCritical: {fileID: 8300000, guid: f75cadbe8ee2079489674901b7048457, type: 3}
+  barricadeCollapse: {fileID: 8300000, guid: 692b46d14bfc5a04d8faa227fade540a, type: 3}
+  weaponUnlock: {fileID: 8300000, guid: db759319aca1e264dbbb513a9a6fc583, type: 3}
+  scrapRepair: {fileID: 8300000, guid: 9b7e042fe19934246955ba8e940adabe, type: 3}
   musicGroup: {fileID: -5861063368614821120, guid: e6364c417f2a2ec468b1fa401b3734b0, type: 2}
   sfxGroup: {fileID: 2732183007572272182, guid: e6364c417f2a2ec468b1fa401b3734b0, type: 2}

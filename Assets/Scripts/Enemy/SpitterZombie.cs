@@ -16,6 +16,7 @@ public class SpitterZombie : BaseEnemy
 
     private Transform targetWall;
     private float attackTimer = 0f;
+    private bool windupPlayed;
 
     protected override void Awake()
     {
@@ -154,10 +155,16 @@ public class SpitterZombie : BaseEnemy
 
             // นับถอยหลังพ่นกรดต่อเนื่องจนกว่าจะถูกยิงตาย
             attackTimer -= Time.deltaTime;
+            if (!windupPlayed && attackTimer <= 0.5f && Time.deltaTime > 0f)
+            {
+                NightAudio.PlayEffect(CombatSoundSet.Current?.spitterWindup);
+                windupPlayed = true;
+            }
             if (attackTimer <= 0f)
             {
                 SpawnAcid();
                 attackTimer = attackCooldown;
+                windupPlayed = false;
             }
         }
     }
@@ -227,6 +234,7 @@ public class SpitterZombie : BaseEnemy
         }
 
         GameObject acidObj = Instantiate(prefabToSpawn, spawnPos, Quaternion.identity);
+        NightAudio.PlayEffect(CombatSoundSet.Current?.spitterLaunch);
 
         // กำหนดทิศทางและดาเมจตาม attackDamage ของ SpitterZombie
         AcidProjectile projectile = acidObj.GetComponent<AcidProjectile>();

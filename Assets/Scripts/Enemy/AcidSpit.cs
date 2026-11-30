@@ -84,6 +84,7 @@ public class AcidSpit : MonoBehaviour
 
     private void SpawnSplashVFX()
     {
+        NightAudio.PlayEffect(CombatSoundSet.Current?.acidImpact);
         if (splashVfxPrefab != null)
         {
             GameObject splash = Instantiate(splashVfxPrefab, transform.position, Quaternion.identity);

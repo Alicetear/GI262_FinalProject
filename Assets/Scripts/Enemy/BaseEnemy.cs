@@ -198,6 +198,11 @@ public class BaseEnemy : MonoBehaviour
     {
         if (targetBarricade != null)
         {
+            if (targetBarricade.CurrentHealth > 0)
+            {
+                if (this is WalkerEnemy) NightAudio.PlayEffect(CombatSoundSet.Current?.walkerAttack);
+                if (this is FatZombie) NightAudio.PlayEffect(CombatSoundSet.Current?.fatZombieSlam);
+            }
             targetBarricade.TakeDamage(attackDamage);
             Debug.Log($"{gameObject.name} กำลังตีกำแพง! ดาเมจ: {attackDamage}");
         }
@@ -348,6 +353,8 @@ public class BaseEnemy : MonoBehaviour
     {
         if (isDead) return;
         isDead = true;
+        var clips = CombatSoundSet.Current;
+        if (clips) NightAudio.PlayEffect(this is FatZombie && clips.fatZombieDeath ? clips.fatZombieDeath : clips.zombieDeath);
         canMove = false;
 
         // 1. หยุดฟิสิกส์และการตกพื้นทันที ป้องกันแรงโน้มถ่วงดึงซอมบี้ร่วงทะลุพื้นหลังปิด Collider

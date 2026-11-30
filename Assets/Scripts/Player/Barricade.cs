@@ -58,12 +58,20 @@ public class Barricade : MonoBehaviour
     {
         if (currentHealth <= 0) return;
 
+        int previousHealth = currentHealth;
         currentHealth -= damageAmount;
         if (currentHealth < 0) currentHealth = 0;
         Debug.Log($"Barricade hit. HP: {currentHealth}/{maxHealth}.");
 
         UpdateWallVisual();
         TriggerHitFlash();
+        if (currentHealth < previousHealth)
+        {
+            NightAudio.PlayEffect(CombatSoundSet.Current?.barricadeHit);
+            float criticalHealth = maxHealth * 0.3f;
+            if (currentHealth > 0 && previousHealth > criticalHealth && currentHealth <= criticalHealth)
+                NightAudio.PlayEffect(CombatSoundSet.Current?.barricadeCritical);
+        }
 
         if (currentHealth <= 0)
         {
@@ -150,9 +158,20 @@ public class Barricade : MonoBehaviour
         flashCoroutine = null;
     }
 
+    private IEnumerator PlayDefeatSounds()
+    {
+        var clips = CombatSoundSet.Current;
+        if (!clips) yield break;
+        NightAudio.PlayEffect(clips.barricadeCollapse);
+        if (!clips.gameOverSting) yield break;
+        if (clips.barricadeCollapse) yield return new WaitForSecondsRealtime(clips.barricadeCollapse.length);
+        NightAudio.PlayEffect(clips.gameOverSting);
+    }
+
     private void TriggerGameOver()
     {
         Debug.Log("Barricade destroyed. Game over.");
+        StartCoroutine(PlayDefeatSounds());
 
         if (GameManager.Instance != null)
         {

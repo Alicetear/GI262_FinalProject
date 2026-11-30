@@ -118,6 +118,7 @@ public class AcidProjectile : MonoBehaviour
 
     private void SpawnSplashVFX()
     {
+        NightAudio.PlayEffect(CombatSoundSet.Current?.acidImpact);
         if (acidSplashVfxPrefab != null)
         {
             GameObject splash = Instantiate(acidSplashVfxPrefab, transform.position, Quaternion.identity);
