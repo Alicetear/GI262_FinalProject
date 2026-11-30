@@ -5,8 +5,10 @@ public class Barricade : MonoBehaviour
 {
     public static Barricade Instance { get; private set; }
 
+    public const int StartingHealth = 450;
+
     [Header("Barricade Stats")]
-    public int maxHealth = 1000;
+    public int maxHealth = StartingHealth;
     private int currentHealth;
 
     [Header("Visual Damage States")]

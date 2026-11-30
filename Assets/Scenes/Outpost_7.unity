@@ -8731,7 +8731,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 46de221c8eea64b40ae4146d60d1bd79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Barricade
-  maxHealth: 1000
+  maxHealth: 450
   spriteFullHealth: {fileID: 21300000, guid: bc37c42697ee0ff4785f39d0c1d811a8, type: 3}
   spriteMediumDamage: {fileID: 21300000, guid: 27bac4c21144d7d4aa3e7a5a8bbd070d, type: 3}
   spriteHeavyDamage: {fileID: 21300000, guid: 5377b302c323fd443af9df1b94427c1d, type: 3}
@@ -9239,6 +9239,7 @@ MonoBehaviour:
   nextNightButton: {fileID: 1486913053}
   buttonText: {fileID: 526799774}
   crosshairObject: {fileID: 0}
+  aimCursor: {fileID: 2800000, guid: 71f639e960ce445295f94096e6652fdc, type: 3}
   victoryPanel: {fileID: 1063114103}
   victoryFadeIn: 2
   victoryHold: 8
@@ -11908,9 +11909,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99dacff2978d12e4c8c6936aa2f091c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  cash: 9999
-  scrap: 9999
-  rations: 9999
+  cash: 85
+  scrap: 12
+  rations: 0
   score: 0
   currentNight: 1
   currentState: 0

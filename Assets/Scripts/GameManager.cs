@@ -42,9 +42,9 @@ public class GameManager : MonoBehaviour
     }
 
     [Header("Currency Balances")]
-    [SerializeField] private int cash = 9999;     // Used to buy and upgrade weapons.
-    [SerializeField] private int scrap = 9999;    // Used to repair and reinforce the barricade.
-    [SerializeField] private int rations = 9999;  // Used to recruit companions.
+    [SerializeField] private int cash = 85;     // Used to buy and upgrade weapons.
+    [SerializeField] private int scrap = 12;    // Used to repair and reinforce the barricade.
+    [SerializeField] private int rations = 0;  // Used to recruit companions.
 
     [Header("Score and Night")]
     [SerializeField] private int score = 0;
@@ -80,14 +80,9 @@ public class GameManager : MonoBehaviour
             instance = this;
             DontDestroyOnLoad(gameObject);
 
-            // ตั้งค่าทรัพยากร 9999 สำหรับทดสอบระบบ
-            if (currentNight <= 1)
-            {
-                cash = 9999;
-                scrap = 9999;
-                rations = 9999;
-            }
-            startingCash = 9999; startingScrap = 9999; startingRations = 9999;
+            startingCash = cash;
+            startingScrap = scrap;
+            startingRations = rations;
         }
         else if (instance != this)
         {

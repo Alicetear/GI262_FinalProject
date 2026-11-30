@@ -194,8 +194,8 @@ MonoBehaviour:
   hitFlashDuration: 0.06
   hitFlinchDistance: 0.08
   attackCooldown: 1.5
-  rewardCash: 20
-  rewardScrap: 10
+  rewardCash: 18
+  rewardScrap: 8
   rewardScore: 100
   deathDestroyDelay: 3
   attackRange: 6

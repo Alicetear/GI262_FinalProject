@@ -144,8 +144,8 @@ MonoBehaviour:
   animator: {fileID: 0}
   bloodVfxPrefab: {fileID: 0}
   attackCooldown: 1.5
-  rewardCash: 10
-  rewardScrap: 5
+  rewardCash: 8
+  rewardScrap: 4
   rewardScore: 100
   deathDestroyDelay: 3
   walkerSprite: {fileID: 21300000, guid: 772bf5cf8b2e4204fa933f2a9639b6c2, type: 3}

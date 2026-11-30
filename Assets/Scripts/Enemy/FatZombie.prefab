@@ -320,8 +320,8 @@ MonoBehaviour:
   animator: {fileID: 0}
   bloodVfxPrefab: {fileID: 0}
   attackCooldown: 1.5
-  rewardCash: 30
-  rewardScrap: 20
+  rewardCash: 28
+  rewardScrap: 12
   rewardScore: 100
   deathDestroyDelay: 3
   fatMoveSpeed: 1

@@ -123,9 +123,23 @@ public class WaveManager : MonoBehaviour
     private int resumeFrame = -1;
     public bool PauseBlocksInput => (pausePanel != null && pausePanel.activeSelf) || Time.frameCount == resumeFrame;
 
+    [SerializeField] private Texture2D aimCursor;
+    private bool aimingCursorActive;
+
+    private void OnDisable()
+    {
+        if (aimingCursorActive) Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
+        aimingCursorActive = false;
+    }
+
     private void Update()
     {
         if (Input.GetKeyDown(KeyCode.Escape)) TogglePause();
+        bool aiming = aimCursor && runStarted && !PauseBlocksInput &&
+            GameManager.Instance.currentState == GameState.NightDefense;
+        if (aiming == aimingCursorActive) return;
+        aimingCursorActive = aiming;
+        Cursor.SetCursor(aiming ? aimCursor : null, aiming ? new Vector2(16, 16) : Vector2.zero, CursorMode.Auto);
     }
 
     public void TogglePause()
@@ -311,7 +325,7 @@ public class WaveManager : MonoBehaviour
             rations = gm != null ? gm.Rations : 0,
             score = gm != null ? gm.Score : 0,
             wallHP = wall != null ? wall.CurrentHealth : 0,
-            wallMax = wall != null ? wall.MaxHealth : 1000
+            wallMax = wall != null ? wall.MaxHealth : Barricade.StartingHealth
         };
         ShopManager shop = ShopManager.Instance != null ? ShopManager.Instance : FindAnyObjectByType<ShopManager>(FindObjectsInactive.Include);
         if (shop != null)
