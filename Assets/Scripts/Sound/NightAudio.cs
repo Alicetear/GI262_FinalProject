@@ -46,6 +46,22 @@ public sealed class NightAudio : MonoBehaviour
         }
     }
 
+    // Keep UI clicks audible across immediate restart and menu scene changes.
+    private static AudioSource menuSource;
+
+    public static void PlayMenuClick()
+    {
+        var bank = CombatSoundSet.Current;
+        if (!bank || !bank.menuClick) return;
+        if (!menuSource)
+        {
+            menuSource = GameManager.Instance.gameObject.AddComponent<AudioSource>();
+            menuSource.playOnAwake = false;
+            menuSource.outputAudioMixerGroup = bank.sfxGroup;
+        }
+        menuSource.PlayOneShot(bank.menuClick);
+    }
+
     public static void PlayEffect(AudioClip clip)
     {
         if (!clip || !WaveManager.Instance) return;

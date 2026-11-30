@@ -9,7 +9,7 @@ public class RunnerEnemy : BaseEnemy
     protected override void Start()
     {
         base.Start();
-        NightAudio.PlayEffect(CombatSoundSet.Current?.runnerSprint);
+        NightAudio.PlayEffect(CombatSoundSet.Current?.runnerZombie);
 
         // เซ็ตสเตตัสความเร็วและเลือดของ Runner
         moveSpeed = 6.0f;

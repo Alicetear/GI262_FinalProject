@@ -4,7 +4,10 @@ public class SpitterZombie : BaseEnemy
 {
     [Header("สเตตัสเฉพาะตัว: Spitter (พ่นกรดระยะไกล)")]
     [Tooltip("ระยะห่างจาก Barricade ที่จะหยุดเดินเพื่อยืนพ่นกรด (เลยกลางจอเล็กน้อย)")]
-    [SerializeField] private float attackRange = 5.0f;
+    [SerializeField, Min(0.5f)] private float attackRange = 5.0f;
+    [Tooltip("Maximum variation from the base mouth-to-wall distance, sampled once per spawn.")]
+    [SerializeField, Min(0f)] private float rangeVariation = 1.5f;
+    private float firingDistance;
     [Tooltip("Prefab ลูกกระสุนกรด (AcidProjectile หรือ AcidSpit)")]
     [SerializeField] private GameObject acidPrefab;
     [Tooltip("จุดปล่อยกรดที่ปากซอมบี้ (Transform ชื่อ point)")]
@@ -14,7 +17,17 @@ public class SpitterZombie : BaseEnemy
     [SerializeField] private GameObject acidProjectilePrefab;
     [SerializeField] private Transform mouthPoint;
 
+    private Collider2D wallCollider;
     private Transform targetWall;
+    private bool InSpitRange()
+    {
+        if (!targetWall) return false;
+        if (!wallCollider) wallCollider = targetWall.GetComponent<Collider2D>();
+        float front = wallCollider ? wallCollider.bounds.min.x : targetWall.position.x;
+        float mouthX = spitPoint ? spitPoint.position.x : transform.position.x;
+        return front - mouthX <= firingDistance;
+    }
+
     private float attackTimer = 0f;
     private bool windupPlayed;
 
@@ -23,6 +36,8 @@ public class SpitterZombie : BaseEnemy
         overrideMovement = true;
         attackType = EnemyAttackType.Range;
         base.Awake();
+        firingDistance = Random.Range(Mathf.Max(0.5f, attackRange - rangeVariation),
+            Mathf.Max(0.5f, attackRange + rangeVariation));
 
         if (animator == null)
         {
@@ -96,10 +111,7 @@ public class SpitterZombie : BaseEnemy
             FindTargetWall();
         }
 
-        float wallX = targetWall != null ? targetWall.position.x : 6.46f;
-        float distX = wallX - transform.position.x;
-
-        if (distX > attackRange)
+        if (!InSpitRange())
         {
             // เดินไปทางขวาตามปกติ
             if (rb != null)
@@ -127,10 +139,7 @@ public class SpitterZombie : BaseEnemy
             FindTargetWall();
         }
 
-        float wallX = targetWall != null ? targetWall.position.x : 6.46f;
-        float distX = wallX - transform.position.x;
-
-        if (distX > attackRange)
+        if (!InSpitRange())
         {
             // เดินต่อด้วยแอนิเมชัน walk
             if (animator != null)

@@ -30,6 +30,7 @@ public class BaseEnemy : MonoBehaviour
     [SerializeField] protected float hitFlinchDistance = 0.08f;
 
     private Coroutine hitReactionCoroutine;
+    private Vector3 visualRestPosition;
     private readonly List<Renderer> cachedRenderers = new List<Renderer>();
     private readonly List<Color> cachedBaseColors = new List<Color>();
 
@@ -76,7 +77,14 @@ public class BaseEnemy : MonoBehaviour
             animator = GetComponentInChildren<Animator>();
         }
 
+        if (animator)
+        {
+            animator.applyRootMotion = false;
+            visualRestPosition = animator.transform.localPosition;
+        }
         CacheVisualRenderers();
+        if (this is WalkerEnemy) NightAudio.PlayEffect(CombatSoundSet.Current?.walkerZombie);
+        else if (this is FatZombie) NightAudio.PlayEffect(CombatSoundSet.Current?.fatZombie);
 
         // เมื่อเริ่มเดิน ให้เซ็ตแอนิเมชันเดิน (isAttacking = false)
         if (animator != null)
@@ -159,6 +167,7 @@ public class BaseEnemy : MonoBehaviour
 
     private void HandleWallContact(GameObject hitObj)
     {
+        if (hasReachedWall) return;
         if (hitObj.CompareTag("Wall") || hitObj.GetComponent<Barricade>() != null || hitObj.GetComponentInParent<Barricade>() != null)
         {
             stopMovement = true;
@@ -170,6 +179,7 @@ public class BaseEnemy : MonoBehaviour
             {
                 rb.linearVelocity = Vector2.zero;
                 rb.angularVelocity = 0f;
+                rb.constraints = RigidbodyConstraints2D.FreezeAll;
             }
 
             // ถ้าเป็นซอมบี้ตีไกล (Range / SpitterZombie) ห้ามทำดาเมจชนกำแพงและห้าม Die() ให้เป็นหน้าที่ของกระสุนกรดแทน
@@ -198,11 +208,6 @@ public class BaseEnemy : MonoBehaviour
     {
         if (targetBarricade != null)
         {
-            if (targetBarricade.CurrentHealth > 0)
-            {
-                if (this is WalkerEnemy) NightAudio.PlayEffect(CombatSoundSet.Current?.walkerAttack);
-                if (this is FatZombie) NightAudio.PlayEffect(CombatSoundSet.Current?.fatZombieSlam);
-            }
             targetBarricade.TakeDamage(attackDamage);
             Debug.Log($"{gameObject.name} กำลังตีกำแพง! ดาเมจ: {attackDamage}");
         }
@@ -311,11 +316,10 @@ public class BaseEnemy : MonoBehaviour
         }
 
         Transform visualTransform = animator != null && animator.transform != transform ? animator.transform : null;
-        Vector3 originalLocalPos = visualTransform != null ? visualTransform.localPosition : Vector3.zero;
         if (visualTransform != null)
         {
             Vector2 nudge = hitDirection.normalized * hitFlinchDistance;
-            visualTransform.localPosition = originalLocalPos + new Vector3(nudge.x, nudge.y, 0f);
+            visualTransform.localPosition = visualRestPosition + new Vector3(nudge.x, nudge.y, 0f);
         }
 
         yield return new WaitForSeconds(hitFlashDuration);
@@ -327,7 +331,7 @@ public class BaseEnemy : MonoBehaviour
 
         if (visualTransform != null)
         {
-            visualTransform.localPosition = originalLocalPos;
+            visualTransform.localPosition = visualRestPosition;
         }
 
         hitReactionCoroutine = null;

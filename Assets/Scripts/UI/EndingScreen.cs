@@ -139,6 +139,7 @@ public sealed class EndingScreen : MonoBehaviour
         button.onClick.AddListener(() => {
             if (leaving) return;
             leaving = true;
+            NightAudio.PlayMenuClick();
             content.interactable = false;
             RunCheckpoint.ResumeRequested = false;
             Time.timeScale = 1;

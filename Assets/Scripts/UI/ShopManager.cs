@@ -95,6 +95,7 @@ public class ShopManager : MonoBehaviour
 
     public void ShowArmory(bool show)
     {
+        NightAudio.PlayEffect(CombatSoundSet.Current?.shopNavigation);
         armoryPage.SetActive(show);
         basePage.SetActive(!show);
         armoryTab.interactable = !show;
@@ -105,6 +106,7 @@ public class ShopManager : MonoBehaviour
     public void SelectOwner(int index)
     {
         if (index < 0 || index > activeCompanions.Count) return;
+        NightAudio.PlayEffect(CombatSoundSet.Current?.shopNavigation);
         selectedOwner = index;
         UpdateShopUI();
     }
@@ -119,7 +121,13 @@ public class ShopManager : MonoBehaviour
             unlockedWeapons.Add(type);
             NightAudio.PlayEffect(CombatSoundSet.Current?.weaponUnlock);
         }
-        else SelectedEquipment.SelectWeapon(type);
+        else
+        {
+            var kit = SelectedEquipment;
+            var previous = kit.CurrentWeapon;
+            kit.SelectWeapon(type);
+            if (kit.CurrentWeapon != previous) NightAudio.PlayEffect(CombatSoundSet.Current?.weaponEquip);
+        }
         UpdateShopUI();
     }
 
@@ -283,6 +291,7 @@ public class ShopManager : MonoBehaviour
         if (GameManager.Instance.SpendCurrency(CurrencyType.Scrap, upgradeWallScrapCost))
         {
             wall.UpgradeMaxHP(upgradeWallHealthAmount);
+            NightAudio.PlayEffect(CombatSoundSet.Current?.barricadeUpgrade);
             UpdateShopUI();
             Debug.Log($"Barricade maximum HP increased by {upgradeWallHealthAmount} for {upgradeWallScrapCost} scrap.");
         }
@@ -312,6 +321,7 @@ public class ShopManager : MonoBehaviour
         if (GameManager.Instance.SpendCurrency(CurrencyType.Cash, cost))
         {
             weapon.Upgrade();
+            NightAudio.PlayEffect(CombatSoundSet.Current?.weaponUpgrade);
             UpdateShopUI();
             Debug.Log($"Upgraded {weapon.Stats?.weaponName ?? weapon.name} to level {weapon.currentLevel}.");
         }
@@ -352,6 +362,7 @@ public class ShopManager : MonoBehaviour
             companion.SetActive(true);
             companion.GetComponent<CompanionAI>()?.SetVisualVariant(postIndex);
             activeCompanions.Add(companion);
+            NightAudio.PlayEffect(CombatSoundSet.Current?.recruitCompanion);
             Debug.Log($"Companion recruited for post {activeCompanions.Count}.");
             UpdateShopUI();
         }

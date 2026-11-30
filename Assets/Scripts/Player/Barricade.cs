@@ -142,7 +142,7 @@ public class Barricade : MonoBehaviour
     private IEnumerator HitFlashRoutine()
     {
         spriteRenderer.color = hitFlashColor;
-        yield return new WaitForSeconds(hitFlashDuration);
+        yield return new WaitForSecondsRealtime(hitFlashDuration);
 
         bool hasAnyDamageSprite = spriteFullHealth != null || spriteMediumDamage != null || spriteHeavyDamage != null;
         if (!hasAnyDamageSprite && healthGradient != null)
@@ -156,6 +156,19 @@ public class Barricade : MonoBehaviour
         }
 
         flashCoroutine = null;
+    }
+
+    private IEnumerator CollapseWall()
+    {
+        // The battle is over and time is frozen. Settle the damaged timbers into a low pile.
+        Vector3 original = transform.localScale;
+        Vector3 collapsed = new Vector3(original.x, original.y * 0.2f, original.z);
+        for (float t = 0; t < 1f; t += Time.unscaledDeltaTime / 0.65f)
+        {
+            transform.localScale = Vector3.Lerp(original, collapsed, Mathf.SmoothStep(0f, 1f, t));
+            yield return null;
+        }
+        transform.localScale = collapsed;
     }
 
     private IEnumerator PlayDefeatSounds()
@@ -172,6 +185,7 @@ public class Barricade : MonoBehaviour
     {
         Debug.Log("Barricade destroyed. Game over.");
         StartCoroutine(PlayDefeatSounds());
+        StartCoroutine(CollapseWall());
 
         if (GameManager.Instance != null)
         {

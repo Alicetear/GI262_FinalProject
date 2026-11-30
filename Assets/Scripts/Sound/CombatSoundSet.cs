@@ -25,26 +25,37 @@ public sealed class CombatSoundSet : ScriptableObject
     [Range(0, 1)] public float musicVolume = 0.45f;
     [Range(0, 1)] public float windVolume = 0.25f;
 
-    [Header("12 - Game Over")]
+    [Header("GameOver")]
     public AudioClip gameOverSting;
 
-    [Header("13-19 - Zombies")]
-    public AudioClip walkerAttack;
-    public AudioClip runnerSprint;
-    public AudioClip fatZombieSlam;
+    [Header("Zombies")]
+    [UnityEngine.Serialization.FormerlySerializedAs("walkerAttack")]
+    public AudioClip walkerZombie;
+    [UnityEngine.Serialization.FormerlySerializedAs("runnerSprint")]
+    public AudioClip runnerZombie;
+    [UnityEngine.Serialization.FormerlySerializedAs("fatZombieSlam")]
+    public AudioClip fatZombie;
     public AudioClip spitterWindup;
     public AudioClip spitterLaunch;
     public AudioClip acidImpact;
     public AudioClip zombieDeath;
-    [Tooltip("19. Optional heavier death sound for the Fat Zombie.")]
+    [Tooltip("Optional heavier death sound for the Fat Zombie.")]
     public AudioClip fatZombieDeath;
 
-    [Header("20-24 - Barricade and Shop")]
+    [Header("Barricade and Shop")]
     public AudioClip barricadeHit;
     public AudioClip barricadeCritical;
     public AudioClip barricadeCollapse;
     public AudioClip weaponUnlock;
     public AudioClip scrapRepair;
+    public AudioClip shopNavigation;
+    public AudioClip weaponUpgrade;
+    public AudioClip weaponEquip;
+    public AudioClip recruitCompanion;
+    public AudioClip barricadeUpgrade;
+
+    [Header("Menu UI")]
+    public AudioClip menuClick;
 
     [Header("Output")]
     public AudioMixerGroup musicGroup;

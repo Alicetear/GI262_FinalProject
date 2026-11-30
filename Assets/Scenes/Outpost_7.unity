@@ -2887,7 +2887,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -74}
+  m_AnchoredPosition: {x: 0, y: -110}
   m_SizeDelta: {x: 278, y: 42}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &508951840
@@ -3255,7 +3255,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4292338408
   m_fontColor: {r: 0.9098039, g: 0.8862745, b: 0.84313726, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -3268,7 +3268,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -8501,7 +8501,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -8733,8 +8733,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Barricade
   maxHealth: 1000
   spriteFullHealth: {fileID: 21300000, guid: bc37c42697ee0ff4785f39d0c1d811a8, type: 3}
-  spriteMediumDamage: {fileID: 0}
-  spriteHeavyDamage: {fileID: 0}
+  spriteMediumDamage: {fileID: 21300000, guid: 27bac4c21144d7d4aa3e7a5a8bbd070d, type: 3}
+  spriteHeavyDamage: {fileID: 21300000, guid: 5377b302c323fd443af9df1b94427c1d, type: 3}
   hitFlashColor: {r: 1, g: 0, b: 0, a: 1}
   hitFlashDuration: 0.1
   healthGradient:
@@ -9229,6 +9229,7 @@ MonoBehaviour:
   pausePanel: {fileID: 87467879}
   resumeButton: {fileID: 496729820}
   pauseSaveHint: {fileID: 1626283718}
+  optionsCanvasPrefab: {fileID: 5028967928838931870, guid: e2bb4f132f9456c40b585b221e2d8506, type: 3}
   spawnPoints:
   - {fileID: 1897496656}
   - {fileID: 337895622}
@@ -10296,7 +10297,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4292207336
   m_fontColor: {r: 0.9098039, g: 0.8862745, b: 0.8352941, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -10309,7 +10310,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -11341,7 +11342,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4292207336
   m_fontColor: {r: 0.9098039, g: 0.8862745, b: 0.8352941, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -11354,7 +11355,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2

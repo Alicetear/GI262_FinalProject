@@ -23,19 +23,25 @@ MonoBehaviour:
   nightWind: {fileID: 8300000, guid: a7557b757dfdaaf428f84e61c813091b, type: 3}
   musicVolume: 0.796
   windVolume: 0.361
-  gameOverSting: {fileID: 0}
-  walkerAttack: {fileID: 0}
-  runnerSprint: {fileID: 0}
-  fatZombieSlam: {fileID: 0}
-  spitterWindup: {fileID: 0}
-  spitterLaunch: {fileID: 0}
-  acidImpact: {fileID: 0}
+  gameOverSting: {fileID: 8300000, guid: 8f5ee4f950a14202885c63b2c96ab494, type: 3}
+  walkerZombie: {fileID: 8300000, guid: fce4005b9d08451498dc517567f2ff40, type: 3}
+  runnerZombie: {fileID: 8300000, guid: 0af1ae0c548661144b2373507281ac70, type: 3}
+  fatZombie: {fileID: 8300000, guid: 9ff95771352d5c44ba669aa2e216246f, type: 3}
+  spitterWindup: {fileID: 8300000, guid: d00c0374e71447da9fde9de1e3767ce8, type: 3}
+  spitterLaunch: {fileID: 8300000, guid: 2736f9f4d0ea4d44b5c4d66758a91d85, type: 3}
+  acidImpact: {fileID: 8300000, guid: 5ae33cf3f6ca435487c6054500c6dcfa, type: 3}
   zombieDeath: {fileID: 8300000, guid: 98690eaf3ba411e4692237f50b5a5f0f, type: 3}
   fatZombieDeath: {fileID: 8300000, guid: 96d1ca446d7a15d4b8e63decad67a66c, type: 3}
   barricadeHit: {fileID: 8300000, guid: a2b82ab73ff014549af8bd5f7e392c81, type: 3}
   barricadeCritical: {fileID: 8300000, guid: f75cadbe8ee2079489674901b7048457, type: 3}
   barricadeCollapse: {fileID: 8300000, guid: 692b46d14bfc5a04d8faa227fade540a, type: 3}
   weaponUnlock: {fileID: 8300000, guid: db759319aca1e264dbbb513a9a6fc583, type: 3}
-  scrapRepair: {fileID: 8300000, guid: 9b7e042fe19934246955ba8e940adabe, type: 3}
+  scrapRepair: {fileID: 8300000, guid: 1899525a43b9ba94a88e328de14edcbc, type: 3}
+  shopNavigation: {fileID: 8300000, guid: 4f0e198e0b22419bad8d7fa591cd505b, type: 3}
+  weaponUpgrade: {fileID: 8300000, guid: 921046aded6187040bff7195bb93796c, type: 3}
+  weaponEquip: {fileID: 8300000, guid: 88e475c16e79ef142a23887185eeedb3, type: 3}
+  recruitCompanion: {fileID: 8300000, guid: cbc44ec7cf694740ac198ee1a602382b, type: 3}
+  barricadeUpgrade: {fileID: 8300000, guid: 990943879b15cf2428fcead0c238d08a, type: 3}
+  menuClick: {fileID: 8300000, guid: e30dd78089d545847999a1ee0a8e2825, type: 3}
   musicGroup: {fileID: -5861063368614821120, guid: e6364c417f2a2ec468b1fa401b3734b0, type: 2}
   sfxGroup: {fileID: 2732183007572272182, guid: e6364c417f2a2ec468b1fa401b3734b0, type: 2}

@@ -69,7 +69,55 @@ public class WaveManager : MonoBehaviour
     [SerializeField] private GameObject pausePanel;
     [SerializeField] private Button resumeButton;
     [SerializeField] private TextMeshProUGUI pauseSaveHint;
+    [SerializeField] private GameObject optionsCanvasPrefab;
+    private GameObject pauseOptions;
+    private Button optionsButton;
     private CanvasGroup shopInput;
+
+    private void SetupPauseOptions()
+    {
+        if (!resumeButton) return;
+        resumeButton.onClick.AddListener(NightAudio.PlayMenuClick);
+        if (!optionsCanvasPrefab) return;
+        optionsButton = Instantiate(resumeButton, resumeButton.transform.parent);
+        optionsButton.name = "Options";
+        optionsButton.GetComponentInChildren<TextMeshProUGUI>(true).text = "Options";
+        ((RectTransform)optionsButton.transform).anchoredPosition = new Vector2(0, -60);
+        optionsButton.onClick = new Button.ButtonClickedEvent();
+        optionsButton.onClick.AddListener(NightAudio.PlayMenuClick);
+        optionsButton.onClick.AddListener(OpenPauseOptions);
+    }
+
+    private void OpenPauseOptions()
+    {
+        if (!pauseOptions)
+        {
+            pauseOptions = Instantiate(optionsCanvasPrefab);
+            var canvas = pauseOptions.GetComponent<Canvas>();
+            canvas.sortingOrder = pausePanel.GetComponentInParent<Canvas>().sortingOrder + 10;
+            var scaler = pauseOptions.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(960, 540);
+            scaler.matchWidthOrHeight = 0.5f;
+            var options = pauseOptions.GetComponentInChildren<OptionManeger>(true);
+            options.gameObject.SetActive(true);
+            var close = options.transform.Find("Button X").GetComponent<Button>();
+            close.onClick = new Button.ButtonClickedEvent();
+            close.onClick.AddListener(NightAudio.PlayMenuClick);
+            close.onClick.AddListener(ClosePauseOptions);
+        }
+        resumeButton.transform.parent.gameObject.SetActive(false);
+        pauseOptions.SetActive(true);
+        pauseOptions.GetComponentInChildren<OptionManeger>().masterVol.Select();
+    }
+
+    private void ClosePauseOptions()
+    {
+        pauseOptions.SetActive(false);
+        resumeButton.transform.parent.gameObject.SetActive(true);
+        optionsButton.Select();
+    }
+
     private float previousTimeScale;
     private GameObject previousSelection;
     private int resumeFrame = -1;
@@ -83,6 +131,11 @@ public class WaveManager : MonoBehaviour
     public void TogglePause()
     {
         if (!runStarted || pausePanel == null) return;
+        if (pauseOptions && pauseOptions.activeSelf)
+        {
+            ClosePauseOptions();
+            return;
+        }
         var state = GameManager.Instance.currentState;
         if (state != GameState.NightDefense && state != GameState.MorningShop) return;
         var events = UnityEngine.EventSystems.EventSystem.current;
@@ -213,6 +266,7 @@ public class WaveManager : MonoBehaviour
 
     private void Start()
     {
+        SetupPauseOptions();
         if (morningScreenPanel != null)
         {
             shopInput = morningScreenPanel.GetComponent<CanvasGroup>();
@@ -240,6 +294,7 @@ public class WaveManager : MonoBehaviour
     public void SaveAndReturnToMenu()
     {
         if (!runStarted || pausePanel == null || !pausePanel.activeSelf) return;
+        NightAudio.PlayMenuClick();
         RunCheckpoint.Store(shopOpen ? CaptureCheckpoint() : nightStartCheckpoint);
         Time.timeScale = 1f;
         SceneManager.LoadScene("MainMenu");
@@ -583,6 +638,7 @@ public class WaveManager : MonoBehaviour
     public void OnProceedToNextNight()
     {
         if (!shopOpen || PauseBlocksInput) return;
+        NightAudio.PlayEffect(CombatSoundSet.Current?.shopNavigation);
         shopOpen = false;
         endingWave = false;
         if (morningScreenPanel != null) morningScreenPanel.SetActive(false);

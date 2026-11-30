@@ -190,12 +190,16 @@ MonoBehaviour:
   attackDamage: 10
   animator: {fileID: 0}
   bloodVfxPrefab: {fileID: 0}
+  hitFlashColor: {r: 1, g: 0.25, b: 0.25, a: 1}
+  hitFlashDuration: 0.06
+  hitFlinchDistance: 0.08
   attackCooldown: 1.5
   rewardCash: 20
   rewardScrap: 10
   rewardScore: 100
   deathDestroyDelay: 3
   attackRange: 6
+  rangeVariation: 2.5
   acidPrefab: {fileID: 1447138412683244888, guid: ee09ae741251e6748a52d67a9bb9a77a, type: 3}
   spitPoint: {fileID: 4345831106155745785}
   acidProjectilePrefab: {fileID: 0}

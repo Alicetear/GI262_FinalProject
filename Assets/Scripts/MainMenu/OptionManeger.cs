@@ -25,6 +25,9 @@ public class OptionManeger : MonoBehaviour
 
     private void OnEnable()
     {
+        if (mainAudioMixer.GetFloat("Master", out float master)) masterVol.SetValueWithoutNotify(master);
+        if (mainAudioMixer.GetFloat("Music", out float music)) musicVol.SetValueWithoutNotify(music);
+        if (mainAudioMixer.GetFloat("SFX", out float sfx)) sfxVol.SetValueWithoutNotify(sfx);
         graphicsDropdown.ClearOptions();
         graphicsDropdown.AddOptions(new List<string>(QualitySettings.names));
         graphicsDropdown.SetValueWithoutNotify(QualitySettings.GetQualityLevel());
