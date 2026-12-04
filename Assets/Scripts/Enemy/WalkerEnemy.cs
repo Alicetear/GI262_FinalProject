@@ -8,12 +8,11 @@ public class WalkerEnemy : BaseEnemy
 
     protected override void Start()
     {
+        maxHealth = 30;
         base.Start();
 
         // เซ็ตสเตตัสเฉพาะตัวของ Walker (เดินช้า เลือดปานกลาง)
         moveSpeed = 2.5f;
-        maxHealth = 30;
-        currentHealth = maxHealth;
 
         // ดึงคอมโพเนนต์ SpriteRenderer ออกมาสลับรูปภาพ
         spriteRenderer = GetComponent<SpriteRenderer>();

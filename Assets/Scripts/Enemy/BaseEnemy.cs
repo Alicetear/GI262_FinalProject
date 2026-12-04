@@ -68,6 +68,10 @@ public class BaseEnemy : MonoBehaviour
 
     protected virtual void Start()
     {
+        int completedNights = Mathf.Clamp(GameManager.Instance.CurrentNight - 1, 0, RunCheckpoint.CampaignNights - 1);
+        // Each night adds 20% of the species' base HP, including the first night.
+        int healthPercent = 120 + 20 * completedNights;
+        maxHealth = Mathf.CeilToInt(maxHealth * healthPercent / 100f);
         currentHealth = maxHealth;
         rb = GetComponent<Rigidbody2D>();
 

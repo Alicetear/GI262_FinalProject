@@ -8,13 +8,12 @@ public class RunnerEnemy : BaseEnemy
 
     protected override void Start()
     {
+        maxHealth = 20;
         base.Start();
         NightAudio.PlayEffect(CombatSoundSet.Current?.runnerZombie);
 
         // เซ็ตสเตตัสความเร็วและเลือดของ Runner
         moveSpeed = 6.0f;
-        maxHealth = 15;
-        currentHealth = maxHealth;
 
         // ดึงคอมโพเนนต์ SpriteRenderer ออกมาควบคุม
         spriteRenderer = GetComponent<SpriteRenderer>();
